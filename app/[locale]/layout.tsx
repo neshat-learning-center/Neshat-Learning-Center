@@ -8,6 +8,15 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+/** Absolute origin for share images / canonical links. Env override first, then Vercel's production domain, then the real domain. */
+function siteOrigin(): string {
+  const env = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (env) return env.replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercel) return `https://${vercel}`;
+  return "https://www.neshatlearningcenter.com";
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -16,9 +25,25 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = getDictionary(isLocale(locale) ? locale : "fa");
   const siteName = isLocale(locale) && locale === "en" ? "Neshat Learning Center" : "دانش‌سرای نشاط";
+  const fa = !isLocale(locale) || locale === "fa";
+  const image = { url: "/brand/og.png", width: 1200, height: 630, alt: siteName };
   return {
+    metadataBase: new URL(siteOrigin()),
     title: { template: `%s — ${siteName}`, default: dict.meta.title },
     description: dict.meta.description,
+    applicationName: siteName,
+    openGraph: {
+      type: "website",
+      siteName,
+      // no title/description here on purpose: each page's own <title> and description are used when a link is shared
+      locale: fa ? "fa_IR" : "en_US",
+      alternateLocale: fa ? ["en_US"] : ["fa_IR"],
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [image.url],
+    },
   };
 }
 

@@ -3,8 +3,9 @@ import type { Dictionary } from "./fa";
 export const en: Dictionary = {
   meta: {
     title: "Neshat Learning Center | Language School in Shiraz",
+    // kept short on purpose: link previews cut text at roughly 100–130 characters
     description:
-      "Neshat Learning Center — language education with a human touch: conversation, confidence, and real connection. Shiraz.",
+      "English, German, Turkish, IELTS and conversation classes in Shiraz — in person and online, focused on speaking with confidence.",
   },
   nav: {
     home: "Home",

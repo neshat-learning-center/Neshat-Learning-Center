@@ -2,8 +2,9 @@
 export const fa = {
   meta: {
     title: "دانش‌سرای نشاط | آموزشگاه زبان در شیراز",
+    // kept short on purpose: WhatsApp / Telegram cut link-preview text at roughly 100 characters
     description:
-      "دانش‌سرای نشاط، آموزش زبان با نگاهی انسانی — مکالمه، اعتمادبه‌نفس و ارتباط واقعی. شیراز.",
+      "آموزش انگلیسی، آلمانی، ترکی، آیلتس و مکالمه در شیراز؛ حضوری و آنلاین، با تمرکز بر صحبت‌کردن و اعتمادبه‌نفس.",
   },
   nav: {
     home: "خانه",
