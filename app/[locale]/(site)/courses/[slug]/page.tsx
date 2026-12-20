@@ -149,55 +149,76 @@ export default async function CourseDetail({
   return (
     <>
       {/* ===== hero ===== */}
-      <section className="section-x relative overflow-hidden border-b border-line bg-gradient-to-b from-accent-wash via-canvas to-canvas pb-12 pt-10 md:pb-16 md:pt-14">
-        <span aria-hidden className="pointer-events-none absolute -top-28 -end-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-24 start-[-5rem] h-64 w-64 rounded-full bg-accent-tint/60 blur-3xl" />
+      <section
+        className={`section-x relative overflow-hidden border-b border-line pb-8 pt-8 md:pb-10 md:pt-10 ${
+          heroImage ? "bg-slate" : "bg-gradient-to-b from-accent-wash via-canvas to-canvas"
+        }`}
+      >
+        {heroImage ? (
+          <>
+            {/* the picture is the hero background */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroImage} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
+            <span aria-hidden className="pointer-events-none absolute inset-0 bg-slate/25" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 from-slate/85 via-slate/40 to-transparent ltr:bg-gradient-to-r rtl:bg-gradient-to-l"
+            />
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate/50 to-transparent" />
+          </>
+        ) : (
+          <>
+            <span aria-hidden className="pointer-events-none absolute -top-28 -end-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
+            <span aria-hidden className="pointer-events-none absolute -bottom-24 start-[-5rem] h-64 w-64 rounded-full bg-accent-tint/60 blur-3xl" />
+          </>
+        )}
         <div className="container-editorial relative">
           <Reveal>
-            <nav className="flex items-center gap-2 text-sm text-muted">
-              <Link href={href(l)} className="transition-colors hover:text-ink">{dict.pages.breadcrumbHome}</Link>
-              <span className="text-line-strong">/</span>
-              <Link href={href(l, "/courses")} className="transition-colors hover:text-ink">{dict.pages.coursesTitle}</Link>
+            <nav className={`flex items-center gap-2 text-sm ${heroImage ? "text-white/70" : "text-muted"}`}>
+              <Link href={href(l)} className={`transition-colors ${heroImage ? "hover:text-white" : "hover:text-ink"}`}>{dict.pages.breadcrumbHome}</Link>
+              <span className={heroImage ? "text-white/40" : "text-line-strong"}>/</span>
+              <Link href={href(l, "/courses")} className={`transition-colors ${heroImage ? "hover:text-white" : "hover:text-ink"}`}>{dict.pages.coursesTitle}</Link>
             </nav>
           </Reveal>
 
-          <div className="mt-8 flex flex-col-reverse items-start gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-          <div className="max-w-3xl">
+          <div className="mt-6 max-w-3xl">
             <Reveal delay={80}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-slate">
                   {languageLabel(course.language, l)}
                 </span>
-                <span className="rounded-full border border-line-strong bg-paper/80 px-3 py-1 text-xs text-ink-soft">
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs ${
+                    heroImage ? "border-white/30 bg-white/10 text-white backdrop-blur" : "border-line-strong bg-paper/80 text-ink-soft"
+                  }`}
+                >
                   {categoryLabel(course.category, l)}
                 </span>
               </div>
             </Reveal>
             <Reveal delay={140}>
-              <h1 className="mt-5 text-[clamp(2.2rem,5.5vw,4.25rem)] font-extrabold leading-[1.12] text-ink">
+              <h1 className={`mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold leading-[1.15] ${heroImage ? "text-white" : "text-ink"}`}>
                 {pick(course.title, l)}
               </h1>
             </Reveal>
             <Reveal delay={200}>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{pick(course.summary, l)}</p>
+              <p className={`mt-3 max-w-xl text-base leading-relaxed md:text-lg ${heroImage ? "text-white/85" : "text-ink-soft"}`}>
+                {pick(course.summary, l)}
+              </p>
             </Reveal>
-          </div>
-          {heroImage && (
-            <Reveal delay={160}>
-              <div className="w-40 shrink-0 overflow-hidden rounded-lg shadow-[0_24px_48px_-20px_rgba(38,37,40,0.55)] ring-1 ring-black/10 sm:w-48 lg:w-60">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImage} alt={pick(course.title, l)} className="block h-auto w-full object-cover" />
-              </div>
-            </Reveal>
-          )}
           </div>
 
           <Reveal delay={260}>
-            <dl className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <dl className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4">
               {meta.map((m) => (
-                <div key={m.label} className="rounded-2xl border border-line bg-paper/80 px-5 py-4 shadow-sm backdrop-blur">
-                  <dt className="text-xs text-muted">{m.label}</dt>
-                  <dd className="mt-1 text-lg font-extrabold text-ink">{m.value}</dd>
+                <div
+                  key={m.label}
+                  className={`rounded-xl border px-4 py-3 backdrop-blur ${
+                    heroImage ? "border-white/20 bg-white/10" : "border-line bg-paper/80 shadow-sm"
+                  }`}
+                >
+                  <dt className={`text-xs ${heroImage ? "text-white/70" : "text-muted"}`}>{m.label}</dt>
+                  <dd className={`mt-0.5 text-base font-extrabold ${heroImage ? "text-white" : "text-ink"}`}>{m.value}</dd>
                 </div>
               ))}
             </dl>
