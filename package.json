@@ -15,6 +15,7 @@
     "test:myfin:sql": "node scripts/my-finance-sql-test.mjs",
     "test:schedule:sql": "node scripts/schedule-sql-test.mjs",
     "test:leads:sql": "node scripts/leads-sql-test.mjs",
+    "test:homework:sql": "node scripts/homework-sql-test.mjs",
     "test:events:integration": "tsx scripts/events-integration-test.mts"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { getClassById } from "@/lib/data/admin";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getSession } from "@/lib/auth";
@@ -36,7 +37,11 @@ export default async function GradeHomeworkPage({
 
   const homework = await getHomeworkById(homeworkId);
   if (!homework) notFound();
-  if (session.role !== "admin" && homework.teacher_id !== session.id) notFound();
+  // the class's CURRENT teacher may open it (not just whoever created it — classes get reassigned)
+  if (session.role !== "admin") {
+    const klass = await getClassById(homework.class_id);
+    if (!klass || klass.teacher_id !== session.id) notFound();
+  }
 
   const roster = await listSubmissionsForHomework(homeworkId, homework.class_id);
   const rosterWithUrls = await Promise.all(

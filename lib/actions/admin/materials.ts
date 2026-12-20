@@ -16,7 +16,12 @@ export async function createMaterial(
   const title = String(formData.get("title") ?? "").trim();
   const kind = String(formData.get("kind") ?? "pdf") as MaterialKind;
   const url = String(formData.get("url") ?? "").trim();
-  if (!title || !url) return { error: "missing-fields" };
+  const KINDS: MaterialKind[] = ["pdf", "document", "audio", "video", "link"];
+  const bi = (fa: string, en: string) => (locale === "fa" ? fa : en);
+  if (!title || !url) return { error: bi("عنوان و فایل یا لینک را وارد کن.", "Please add a title and a file or link.") };
+  if (!KINDS.includes(kind)) return { error: bi("نوع فایل درست نیست.", "Invalid file type.") };
+  // a link must be http(s); an uploaded file must live in this class's folder — nothing else (no javascript: URLs)
+  if (!/^https?:\/\//i.test(url) && !url.startsWith(`${classId}/`)) return { error: bi("لینک یا فایل درست نیست.", "That link or file isn't valid.") };
 
   const supabase = await createClient();
   const {
@@ -25,7 +30,9 @@ export async function createMaterial(
   const { error } = await supabase
     .from("materials")
     .insert({ class_id: classId, title, kind, url, uploaded_by: user?.id ?? null });
-  if (error) return { error: error.message };
+  if (error) {
+    return { error: /row-level security|permission/i.test(error.message) ? bi("اجازه‌ی افزودن فایل به این کلاس را نداری.", "You're not allowed to add files to this class.") : bi("ذخیره نشد؛ دوباره تلاش کن.", "Couldn't save — please try again.") };
+  }
 
   // used from both the admin class-edit page and the teacher's own class page
   revalidatePath(`/${locale}/dashboard/admin/classes/${classId}/edit`);

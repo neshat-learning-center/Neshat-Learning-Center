@@ -33,6 +33,7 @@ export function HomeworkSubmitForm({
         pathPrefix={classId}
         hiddenInputName="file_url"
         storePathOnly
+        userFolder
         label={h.yourSubmission}
         chooseLabel={h.chooseSubmissionFile}
         changeLabel={a.changeFile}
