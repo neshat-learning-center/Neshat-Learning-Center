@@ -8,6 +8,7 @@ import { signOut } from "@/lib/actions/auth";
 import { Logo } from "@/components/ui/Logo";
 import { makeT } from "@/lib/finance/labels";
 import { makeET } from "@/lib/events/labels";
+import { rt } from "@/lib/registration/labels";
 import { MobileNav, type NavGroup } from "@/components/dashboard/MobileNav";
 
 type NavItem = { label: string; hash?: string; route?: string };
@@ -25,6 +26,8 @@ function navFor(dict: Dictionary, locale: Locale): NavItem[] {
     { label: d.journal, route: "/dashboard/admin/journal" },
     { label: d.announcements, route: "/dashboard/admin/announcements" },
     { label: makeET(locale)("a_events"), route: "/dashboard/admin/events" },
+    { label: rt(locale)("adminRegistrations"), route: "/dashboard/admin/registrations" },
+    { label: rt(locale)("adminPayment"), route: "/dashboard/admin/payment" },
     { label: dict.admin.leadsTitle, route: "/dashboard/admin/leads" },
     { label: dict.admin.placementTitle, route: "/dashboard/admin/placement" },
     { label: d.profile, route: "/dashboard/profile" },

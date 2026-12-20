@@ -220,3 +220,31 @@ export interface Database {
     };
   };
 }
+
+export interface PaymentSettings {
+  bank_name: string | null;
+  card_number: string | null;
+  holder_name: string | null;
+  sheba: string | null;
+  receipt_phone: string | null;
+  note_fa: string | null;
+  note_en: string | null;
+}
+
+export interface CourseRegistration {
+  id: string;
+  reference: string;
+  course_id: string | null;
+  course_title: string | null;
+  class_id: string | null;
+  name: string;
+  phone: string;
+  email: string | null;
+  notes: string | null;
+  amount: number | null;
+  locale: string;
+  status: "new" | "test" | "details" | "paid_claimed" | "confirmed" | "cancelled";
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+}

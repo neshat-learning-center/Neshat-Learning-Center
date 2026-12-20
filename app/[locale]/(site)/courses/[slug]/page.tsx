@@ -149,13 +149,8 @@ export default async function CourseDetail({
         {dict.pages.availableClasses}
         <Arrow />
       </a>
-    ) : !session ? (
-      <Link href={href(l, "/login")} className={primaryBtn}>
-        {dict.pages.loginToEnroll}
-        <Arrow />
-      </Link>
     ) : (
-      <Link href={href(l, "/placement")} className={primaryBtn}>
+      <Link href={href(l, `/courses/${course.slug}/register`)} className={primaryBtn}>
         {dict.pages.enroll}
         <Arrow />
       </Link>
