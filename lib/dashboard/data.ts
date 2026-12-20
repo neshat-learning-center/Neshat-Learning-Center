@@ -66,8 +66,8 @@ export interface StudentData {
 
 export interface TeacherData {
   classes: { id: string; title: string; students: number; schedule: string; mode: ClassMode }[];
-  students: { name: string; klass: string; level: string }[];
-  materials: { title: string; kind: string; url: string }[];
+  students: { name: string; klass: string; classId: string; level: string }[];
+  materials: { title: string; kind: string; url: string; classId: string }[];
   announcements: { title: string; body: string; when: string }[];
   homework: TeacherHomeworkItem[];
   scores: (ScoreRow & { studentName: string })[];
@@ -255,9 +255,10 @@ export async function getTeacherData(session: SessionCtx, locale: Locale): Promi
       students: demoTeacherStudents.map((s) => ({
         name: pick(s.name, locale),
         klass: pick(s.klass, locale),
+        classId: "",
         level: pick(s.level, locale),
       })),
-      materials: demoMaterials.map((m) => ({ title: pick(m.title, locale), kind: m.kind, url: "" })),
+      materials: demoMaterials.map((m) => ({ title: pick(m.title, locale), kind: m.kind, url: "", classId: "" })),
       announcements: demoAnnouncements.map((a) => ({
         title: pick(a.title, locale),
         body: pick(a.body, locale),
@@ -308,11 +309,12 @@ export async function getTeacherData(session: SessionCtx, locale: Locale): Promi
 
     const classIds = classes.map((c) => c.id);
 
+    const classTitleOf = new Map(classes.map((c) => [c.id, c.title]));
     let students: TeacherData["students"] = [];
     if (classIds.length > 0) {
       const { data: enrollmentRows } = await supabase
         .from("enrollments")
-        .select("level, student:profiles(full_name), classes(title)")
+        .select("class_id, level, student:profiles(full_name)")
         .in("class_id", classIds);
       students =
         enrollmentRows?.map((e) => {
@@ -320,11 +322,11 @@ export async function getTeacherData(session: SessionCtx, locale: Locale): Promi
           const student = (Array.isArray(studentRel) ? studentRel[0] : studentRel) as
             | { full_name?: string }
             | undefined;
-          const classRel = e.classes as unknown;
-          const klass = (Array.isArray(classRel) ? classRel[0] : classRel) as { title?: string } | undefined;
+          const classId = String(e.class_id);
           return {
             name: student?.full_name ?? "",
-            klass: klass?.title ?? "",
+            klass: classTitleOf.get(classId) ?? "",
+            classId,
             level: e.level ?? "",
           };
         }) ?? [];
@@ -332,7 +334,7 @@ export async function getTeacherData(session: SessionCtx, locale: Locale): Promi
 
     const materialRows = await listMaterialsForClasses(classIds);
     const materials = await Promise.all(
-      materialRows.map(async (m) => ({ title: m.title, kind: m.kind, url: await resolveMaterialUrl(m.url) })),
+      materialRows.map(async (m) => ({ title: m.title, kind: m.kind, url: await resolveMaterialUrl(m.url), classId: String(m.class_id) })),
     );
 
     const announcements = await getAnnouncementsFor("teacher", classIds, locale);

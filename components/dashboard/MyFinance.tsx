@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/config";
-import type { MyAccount, MySalaryStatement, MySalaryPayment } from "@/lib/data/myfinance";
+import type { MyAccount, MySalaryStatement, MySalaryPayment, MySalaryClassRow } from "@/lib/data/myfinance";
 import { lt, type LKey } from "@/lib/join/links-labels";
-import { formatToman, formatDate, formatHours, formatBp } from "@/lib/finance/money";
+import { formatToman, formatDate, formatHours, formatBp, formatNumber } from "@/lib/finance/money";
 import { monthLabel, parseMonthKey } from "@/lib/finance/periods";
 import { SectionBlock, InfoCard, EmptyState } from "./profile-ui";
 
@@ -119,11 +119,13 @@ export function TeacherSalary({
   locale,
   statements,
   payments,
+  byClass = [],
   index,
 }: {
   locale: Locale;
   statements: MySalaryStatement[];
   payments: MySalaryPayment[];
+  byClass?: MySalaryClassRow[];
   index: number;
 }) {
   const t = lt(locale);
@@ -166,13 +168,44 @@ export function TeacherSalary({
                   </div>
                   <div>
                     <dt className="text-xs text-muted">{t("sessionsCol")}</dt>
-                    <dd className="numeral text-ink">{s.sessions}</dd>
+                    <dd className="numeral text-ink">{formatNumber(s.sessions, locale)}</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-muted">{t("hoursCol")}</dt>
                     <dd className="text-ink">{formatHours(s.minutes, locale)}</dd>
                   </div>
                 </dl>
+                {(() => {
+                  const rows = byClass.filter((r) => r.statementId === s.id);
+                  if (rows.length === 0) return null;
+                  const split = rows.reduce((a, r) => a + r.amount, 0);
+                  return (
+                    <details className="group mt-4 border-t border-line pt-3">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-ink">
+                        {t("byClass")}
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="text-muted transition-transform group-open:rotate-180" aria-hidden>
+                          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </summary>
+                      <ul className="mt-3 flex flex-col divide-y divide-line">
+                        {rows.map((r) => (
+                          <li key={r.classId} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+                            <span className="min-w-0">
+                              <span className="block font-medium text-ink">{r.title}</span>
+                              <span className="block text-xs text-muted">
+                                {s.method === "percentage"
+                                  ? `${t("classRevenue")}: ${formatToman(r.revenue, locale)}`
+                                  : `${formatNumber(r.sessions, locale)} ${t("sessionsCol")} · ${formatHours(r.minutes, locale)}`}
+                              </span>
+                            </span>
+                            <span className="numeral shrink-0 font-bold text-ink">{formatToman(r.amount, locale)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {split !== s.gross && <p className="mt-2 text-xs leading-5 text-muted">{t("byClassNote")}</p>}
+                    </details>
+                  );
+                })()}
               </InfoCard>
             );
           })}

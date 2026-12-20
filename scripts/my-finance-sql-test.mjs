@@ -16,7 +16,7 @@ create table storage.objects(id serial primary key, bucket_id text, name text);
 create type role as enum ('admin','teacher','student');
 create table public.profiles(id uuid primary key, role role not null default 'student', full_name text);
 create table public.courses(id uuid primary key default gen_random_uuid(), price integer);
-create table public.classes(id uuid primary key default gen_random_uuid(), course_id uuid references public.courses(id), teacher_id uuid, title text, title_en text);
+create table public.classes(id uuid primary key default gen_random_uuid(), course_id uuid references public.courses(id), teacher_id uuid, title text, title_en text, start_time time, end_time time, schedule_slots jsonb);
 create table public.enrollments(id uuid primary key default gen_random_uuid(), student_id uuid references public.profiles(id), class_id uuid references public.classes(id), unique(student_id,class_id));
 create table public.attendance(id uuid primary key default gen_random_uuid(), enrollment_id uuid references public.enrollments(id), session_date date not null);
 create table public.books(id uuid primary key default gen_random_uuid(), title jsonb);
@@ -25,6 +25,7 @@ create function public.is_admin() returns boolean language sql stable security d
 await db.exec(`create role anon; create role authenticated;`);
 await db.exec(mig);
 await db.exec(fs.readFileSync(path.join(here, "../supabase/migrations/0019_my_finance.sql"), "utf8"));
+await db.exec(fs.readFileSync(path.join(here, "../supabase/migrations/0023_my_salary_by_class.sql"), "utf8"));
 console.log("migrations applied OK");
 
 
@@ -86,6 +87,41 @@ ok("teacher has no student account",(await asRole(T1,()=>q(`select * from my_stu
 await as(A); await db.query(`select fin_void_salary_payment((select id from salary_payments limit 1),'oops')`);
 ok("voided salary payment disappears",Number((await asRole(T1,()=>q(`select out_paid from my_salary()`)))[0].out_paid)===0);
 ok("signed-out caller gets nothing",(await asRole(null,()=>q(`select * from my_salary()`))).length===0&&(await asRole(null,()=>q(`select * from my_student_account()`))).length===0);
+
+console.log("\n# teacher: salary per class (0023)");
+// T1 teaches two classes. Class "Step 3" meets Wed 15-16 (60 min) and Sun 12-14 (120 min); "Conv" has a single 18:00-19:30 time.
+await as(A);
+await db.query(`update classes set schedule_slots='[{"day":"wed","start":"15:00","end":"16:00"},{"day":"sun","start":"12:00","end":"14:00"}]' where id='${cls}'`);
+const conv=(await q(`insert into classes(course_id,teacher_id,title,title_en,start_time,end_time) values ('${course}','${T1}','مکالمه','Conversation','18:00','19:30') returning id`))[0].id;
+const convEnr=(await q(`insert into enrollments(student_id,class_id) values ('${S2}','${conv}') returning id`))[0].id;
+// attendance days inside 2026-09-23..2026-10-22: Wed 2026-10-07, Sun 2026-10-11 (Step 3); Mon 2026-10-05 x1 (Conv); one Wed outside the period
+const att=(enr,d)=>db.query(`insert into attendance(enrollment_id,session_date) values ('${enr}','${d}')`);
+await att(e1,"2026-10-07"); await att(e1,"2026-10-11"); await att(e1,"2026-11-04"); await att(convEnr,"2026-10-05");
+await att(e2,"2026-10-07"); // same class + same date as e1 -> still ONE session
+const byClass=async(u)=>asRole(u,()=>q(`select * from my_salary_by_class()`));
+const rows=await byClass(T1);
+const step=rows.find(r=>r.out_class_title==="Step 3"), cv=rows.find(r=>r.out_class_title==="مکالمه");
+ok("one row per class that had sessions",rows.length===2&&!!step&&!!cv);
+ok("Step 3: 2 sessions counted once each (the 4 Nov one is outside the period)",step.out_sessions===2);
+ok("Step 3 minutes follow each weekday's slot: Wed 60 + Sun 120 = 180",step.out_minutes===180);
+ok("Conversation: falls back to its single 18:00–19:30 time = 90 min",cv.out_sessions===1&&cv.out_minutes===90);
+ok("per_class statement: amount = sessions × rate (200000)",Number(step.out_amount)===400000&&Number(cv.out_amount)===200000);
+// the other two pay methods, each on its own statement (statements are immutable once issued)
+await as(A);
+await db.query(`select fin_save_salary_statement('${T1}','1405-08','2026-10-23','2026-11-21','hourly',120000,1,60,0,120000,false)`);
+await db.query(`select fin_save_salary_statement('${T1}','1404-10','2026-01-01','2026-01-31','percentage',2500,0,0,1000000,250000,false)`);
+await db.query(`select fin_record_student_payment('${e1}',1000000,'payment','completed','card','2026-01-15','ref','',null)`);
+await db.query(`select fin_record_student_payment('${e1}',200000,'payment','completed','card','2026-01-20','ref','',null)`);
+await db.query(`select fin_record_student_payment('${e1}',200000,'refund','completed','card','2026-01-22','ref','',null)`);
+const all=await byClass(T1);
+const stmtId=async(k)=>(await q(`select id from salary_statements where teacher_id='${T1}' and period_key='${k}'`))[0].id;
+const idHr=await stmtId("1405-08"), idPc=await stmtId("1404-10");
+const hr=all.find(r=>r.out_statement===idHr&&r.out_class_title==="Step 3");
+ok("hourly statement: the 4 Nov Wed session = 60 min -> 60 x 120000 / 60 = 120000",hr&&hr.out_minutes===60&&Number(hr.out_amount)===120000);
+const pc=all.find(r=>r.out_statement===idPc&&r.out_class_title==="Step 3");
+ok("percentage statement: net revenue (1.0M + 0.2M − 0.2M refund) × 25% = 250000",pc&&Number(pc.out_revenue)===1000000&&Number(pc.out_amount)===250000);
+ok("another teacher never sees these rows",(await byClass(T2)).every(r=>r.out_class_title!=="Step 3"));
+ok("a student gets no salary rows",(await byClass(S1)).length===0);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -77,6 +77,15 @@ export interface MySalaryStatement {
   gross: number;
   paid: number;
 }
+export interface MySalaryClassRow {
+  statementId: string;
+  classId: string;
+  title: string;
+  sessions: number;
+  minutes: number;
+  revenue: number;
+  amount: number;
+}
 export interface MySalaryPayment {
   id: string;
   periodKey: string;
@@ -86,13 +95,25 @@ export interface MySalaryPayment {
   reference: string | null;
 }
 
-/** A teacher's own salary statements and the payments made against them. */
-export async function getMySalary(): Promise<{ statements: MySalaryStatement[]; payments: MySalaryPayment[] }> {
-  const empty: { statements: MySalaryStatement[]; payments: MySalaryPayment[] } = { statements: [], payments: [] };
+/** A teacher's own salary statements, the payments made against them, and each statement split per class. */
+export async function getMySalary(locale: Locale = "fa"): Promise<{
+  statements: MySalaryStatement[];
+  payments: MySalaryPayment[];
+  byClass: MySalaryClassRow[];
+}> {
+  const empty: { statements: MySalaryStatement[]; payments: MySalaryPayment[]; byClass: MySalaryClassRow[] } = {
+    statements: [],
+    payments: [],
+    byClass: [],
+  };
   if (!isSupabaseConfigured()) return empty;
   try {
     const sb = await createClient();
-    const [{ data: st }, { data: pay }] = await Promise.all([sb.rpc("my_salary"), sb.rpc("my_salary_payments")]);
+    const [{ data: st }, { data: pay }, { data: bc }] = await Promise.all([
+      sb.rpc("my_salary"),
+      sb.rpc("my_salary_payments"),
+      sb.rpc("my_salary_by_class"), // missing before migration 0023 -> just no breakdown
+    ]);
     return {
       statements: ((st ?? []) as Row[]).map((r) => ({
         id: String(r.out_id),
@@ -111,6 +132,15 @@ export async function getMySalary(): Promise<{ statements: MySalaryStatement[]; 
         method: String(r.out_method ?? "other"),
         paidAt: String(r.out_paid_at ?? ""),
         reference: (r.out_reference as string | null) ?? null,
+      })),
+      byClass: ((bc ?? []) as Row[]).map((r) => ({
+        statementId: String(r.out_statement),
+        classId: String(r.out_class),
+        title: String((locale === "fa" ? r.out_class_title : r.out_class_title_en || r.out_class_title) ?? ""),
+        sessions: n(r.out_sessions),
+        minutes: n(r.out_minutes),
+        revenue: n(r.out_revenue),
+        amount: n(r.out_amount),
       })),
     };
   } catch {

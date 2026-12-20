@@ -40,6 +40,17 @@ export const L = {
   addStudentBtn: ["افزودن به کلاس", "Add to class"],
   allEnrolled: ["همه‌ی زبان‌آموزان ثبت‌شده در این کلاس هستند.", "Every registered student is already in this class."],
   chooseFirst: ["اول یک زبان‌آموز را از فهرست انتخاب کن.", "Pick a student from the list first."],
+  // teacher: class filter + per-class salary
+  filterBy: ["فیلتر بر اساس کلاس", "Filter by class"],
+  filterAll: ["همه‌ی کلاس‌ها", "All classes"],
+  nothingForClass: ["برای این کلاس موردی وجود ندارد.", "Nothing here for this class."],
+  openClassPage: ["صفحه‌ی کلاس", "Class page"],
+  byClass: ["به تفکیک کلاس", "By class"],
+  byClassNote: [
+    "این تفکیک از روی ثبت حضور و غیاب و پرداخت‌های همین دوره محاسبه می‌شود؛ اگر پس از صدور فیش چیزی تغییر کرده باشد ممکن است با مبلغ فیش کمی فرق کند.",
+    "This split is worked out from the attendance and payments of that period; if anything changed after the statement was issued it can differ slightly from the statement total.",
+  ],
+  classRevenue: ["درآمد کلاس", "Class revenue"],
   // student fees
   feesTitle: ["شهریه و پرداخت‌های من", "My fees & payments"],
   feesLead: ["وضعیت شهریه‌ی هر کلاس و پرداخت‌هایی که آموزشگاه ثبت کرده است.", "The fee for each of your classes and the payments the institute has recorded."],

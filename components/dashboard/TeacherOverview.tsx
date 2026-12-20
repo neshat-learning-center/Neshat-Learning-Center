@@ -5,7 +5,10 @@ import type { TeacherData } from "@/lib/dashboard/data";
 import { href } from "@/lib/utils";
 import { SectionBlock, InfoCard, EmptyState } from "./profile-ui";
 import { TeacherSalary } from "./MyFinance";
-import type { MySalaryStatement, MySalaryPayment } from "@/lib/data/myfinance";
+import { ClassFilterBar } from "./ClassFilter";
+import { Filterable } from "./Filterable";
+import { lt } from "@/lib/join/links-labels";
+import type { MySalaryStatement, MySalaryPayment, MySalaryClassRow } from "@/lib/data/myfinance";
 
 export function TeacherOverview({
   dict,
@@ -18,19 +21,22 @@ export function TeacherOverview({
   locale: Locale;
   data: TeacherData;
   pending?: Record<string, number>;
-  salary?: { statements: MySalaryStatement[]; payments: MySalaryPayment[] } | null;
+  salary?: { statements: MySalaryStatement[]; payments: MySalaryPayment[]; byClass?: MySalaryClassRow[] } | null;
 }) {
   const d = dict.dash;
   const h = dict.homework;
+  const t = lt(locale);
+  const none = t("nothingForClass");
   return (
-    <div className="flex flex-col gap-14">
+    <div id="teacher-sections" className="flex flex-col gap-14">
+      <ClassFilterBar locale={locale} classes={data.classes.map((c) => ({ id: c.id, title: c.title }))} />
       <SectionBlock id="classes" index={1} title={d.classes}>
         {data.classes.length === 0 ? (
           <EmptyState label={d.empty} />
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {data.classes.map((c) => (
-              <InfoCard key={c.id}>
+              <InfoCard key={c.id} data-class={c.id}>
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-lg font-bold text-ink">{c.title}</h3>
                   <span className="shrink-0 rounded-full border border-line-strong px-2.5 py-1 text-xs text-ink-soft">
@@ -76,26 +82,40 @@ export function TeacherOverview({
         {data.students.length === 0 ? (
           <EmptyState label={d.empty} />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-line bg-canvas">
-            <table className="w-full text-start text-sm">
-              <thead>
-                <tr className="border-b border-line text-muted">
-                  <th className="px-6 py-3 text-start font-medium">{d.name}</th>
-                  <th className="px-6 py-3 text-start font-medium">{d.classes}</th>
-                  <th className="px-6 py-3 text-start font-medium">{d.level}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {data.students.map((s, i) => (
-                  <tr key={i}>
-                    <td className="px-6 py-3 font-medium text-ink">{s.name}</td>
-                    <td className="px-6 py-3 text-ink-soft">{s.klass}</td>
-                    <td className="px-6 py-3 text-ink-soft">{s.level}</td>
+          <Filterable emptyLabel={none}>
+            <div className="overflow-x-auto rounded-lg border border-line bg-canvas">
+              <table className="w-full text-start text-sm">
+                <thead>
+                  <tr className="border-b border-line text-muted">
+                    <th className="px-6 py-3 text-start font-medium">{d.name}</th>
+                    <th className="px-6 py-3 text-start font-medium">{d.classes}</th>
+                    <th className="px-6 py-3 text-start font-medium">{d.level}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {data.students.map((s, i) => (
+                    <tr key={i} data-class={s.classId || undefined}>
+                      <td className="px-6 py-3 font-medium text-ink">{s.name}</td>
+                      <td className="px-6 py-3 text-ink-soft">
+                        {s.classId ? (
+                          <Link
+                            href={href(locale, `/dashboard/classes/${s.classId}`)}
+                            title={t("openClassPage")}
+                            className="font-medium text-accent-deep hover:underline"
+                          >
+                            {s.klass}
+                          </Link>
+                        ) : (
+                          s.klass
+                        )}
+                      </td>
+                      <td className="px-6 py-3 text-ink-soft">{s.level}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Filterable>
         )}
       </SectionBlock>
 
@@ -103,9 +123,10 @@ export function TeacherOverview({
         {data.homework.length === 0 ? (
           <EmptyState label={h.noHomework} />
         ) : (
+          <Filterable emptyLabel={none}>
           <ul className="divide-y divide-line rounded-lg border border-line bg-canvas">
             {data.homework.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-4 px-6 py-4">
+              <li key={item.id} data-class={item.classId} className="flex items-center justify-between gap-4 px-6 py-4">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-ink">{item.title}</p>
                   <p className="truncate text-xs text-muted">
@@ -122,6 +143,7 @@ export function TeacherOverview({
               </li>
             ))}
           </ul>
+          </Filterable>
         )}
       </SectionBlock>
 
@@ -129,9 +151,10 @@ export function TeacherOverview({
         {data.materials.length === 0 ? (
           <EmptyState label={d.empty} />
         ) : (
+          <Filterable emptyLabel={none}>
           <ul className="divide-y divide-line rounded-lg border border-line bg-canvas">
             {data.materials.map((m, i) => (
-              <li key={i} className="flex items-center justify-between px-6 py-4">
+              <li key={i} data-class={m.classId || undefined} className="flex items-center justify-between px-6 py-4">
                 <span className="flex items-center gap-3 text-ink">
                   <span className="rounded bg-accent-wash px-2 py-0.5 text-xs font-medium uppercase text-accent-deep">
                     {m.kind}
@@ -146,6 +169,7 @@ export function TeacherOverview({
               </li>
             ))}
           </ul>
+          </Filterable>
         )}
       </SectionBlock>
 
@@ -173,7 +197,8 @@ export function TeacherOverview({
         {data.scores.length === 0 ? (
           <EmptyState label={h.noScoresYet} />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-line bg-canvas">
+          <Filterable emptyLabel={none}>
+          <div className="overflow-x-auto rounded-lg border border-line bg-canvas">
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line text-muted">
@@ -185,7 +210,7 @@ export function TeacherOverview({
               </thead>
               <tbody className="divide-y divide-line">
                 {data.scores.map((s) => (
-                  <tr key={s.submissionId}>
+                  <tr key={s.submissionId} data-class={s.classId}>
                     <td className="px-6 py-3 font-medium text-ink">{s.studentName}</td>
                     <td className="px-6 py-3 text-ink-soft">{s.homeworkTitle}</td>
                     <td className="px-6 py-3 text-ink-soft">{s.classTitle}</td>
@@ -195,10 +220,11 @@ export function TeacherOverview({
               </tbody>
             </table>
           </div>
+          </Filterable>
         )}
       </SectionBlock>
 
-      {salary && <TeacherSalary locale={locale} statements={salary.statements} payments={salary.payments} index={7} />}
+      {salary && <TeacherSalary locale={locale} statements={salary.statements} payments={salary.payments} byClass={salary.byClass} index={7} />}
     </div>
   );
 }

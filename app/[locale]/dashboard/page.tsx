@@ -28,7 +28,7 @@ export default async function DashboardPage({
     const data = await getTeacherData(session, l);
     const [counts, salary] = session.demo
       ? [null, null]
-      : await Promise.all([getClassCounts(data.classes.map((c) => c.id)), getMySalary()]);
+      : await Promise.all([getClassCounts(data.classes.map((c) => c.id)), getMySalary(l)]);
     return <TeacherOverview dict={dict} locale={l} data={data} pending={counts?.pending} salary={salary} />;
   }
   if (session.role === "admin") {

@@ -31,9 +31,14 @@ export function SectionBlock({
   );
 }
 
-export function InfoCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function InfoCard({
+  children,
+  className = "",
+  ...rest
+}: { children: ReactNode; className?: string; "data-class"?: string }) {
   return (
     <div
+      {...rest}
       className={`rounded-lg border border-line bg-canvas p-6 transition-colors hover:border-line-strong ${className}`}
     >
       {children}

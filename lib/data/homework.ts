@@ -104,6 +104,8 @@ export interface ScoreRow {
   submissionId: string;
   homeworkTitle: string;
   classTitle: string;
+  /** set for teacher views so scores can be filtered by class */
+  classId?: string;
   grade: number;
   feedback: string | null;
   gradedAt: string | null;
@@ -172,6 +174,7 @@ export async function listTeacherScores(
         submissionId: row.id,
         homeworkTitle: hw?.title ?? "",
         classTitle: (hw ? classTitleById.get(hw.class_id) : "") ?? "",
+        classId: hw?.class_id,
         grade: Number(row.grade),
         feedback: row.feedback,
         gradedAt: row.graded_at,
