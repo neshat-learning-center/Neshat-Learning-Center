@@ -88,63 +88,84 @@ export function CourseGrid({
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {shown.map((course, i) => (
             <Reveal key={course.slug} delay={(i % 2) * 80}>
-              <Link
-                href={href(locale, `/courses/${course.slug}`)}
-                className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line-strong bg-paper p-7 transition-all duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_16px_32px_-20px_rgba(43,42,45,0.35)] md:p-8"
-              >
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 top-0 h-1 origin-left rtl:origin-right scale-x-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-x-100"
-                />
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2.5 text-sm text-muted">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-                    {pick(course.level, locale)}
-                  </span>
-                  <span className="rounded-full bg-sand px-3 py-1 text-xs text-ink-soft">
-                    {badgeLabel(course)}
-                  </span>
-                </div>
+              {(() => {
+                const img = course.image;
+                const ages = (course.ages ?? [course.age])
+                  .map((x) => ({ kids: dict.common.kids, teens: dict.common.teens, adults: dict.common.adults })[x] ?? x)
+                  .join("، ");
+                return (
+                  <Link
+                    href={href(locale, `/courses/${course.slug}`)}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line-strong bg-paper transition-all duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_16px_32px_-20px_rgba(43,42,45,0.35)]"
+                  >
+                    {/* picture sits in its own band — text never goes over it, so any cover stays clean */}
+                    {img && (
+                      <div className="relative h-40 shrink-0 overflow-hidden bg-sand md:h-44">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={img}
+                          alt={pick(course.title, locale)}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-[50%_18%] transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-105"
+                        />
+                        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
+                        <span className="absolute start-4 top-4 rounded-full bg-paper/95 px-3 py-1 text-xs font-medium text-ink shadow-sm">
+                          {badgeLabel(course)}
+                        </span>
+                      </div>
+                    )}
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 top-0 z-10 h-1 origin-left rtl:origin-right scale-x-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-x-100"
+                    />
 
-                <h3 className="mt-8 text-[clamp(1.5rem,2.4vw,2rem)] font-extrabold leading-snug text-ink">
-                  {pick(course.title, locale)}
-                </h3>
-                <p className="mt-3 line-clamp-2 max-w-md text-base leading-relaxed text-ink-soft">
-                  {pick(course.summary, locale)}
-                </p>
+                    <div className="flex flex-1 flex-col p-6 md:p-7">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-2.5 text-sm text-muted">
+                          <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
+                          {pick(course.level, locale)}
+                        </span>
+                        {!img && <span className="rounded-full bg-sand px-3 py-1 text-xs text-ink-soft">{badgeLabel(course)}</span>}
+                      </div>
 
-                <div className="mt-8 flex items-end justify-between gap-4 border-t border-line pt-5">
-                  <dl className="flex flex-wrap gap-x-7 gap-y-2 text-sm">
-                    <div>
-                      <dt className="text-xs text-muted">{dict.courses.age}</dt>
-                      <dd className="mt-0.5 text-ink">
-                        {(course.ages ?? [course.age])
-                          .map((a) => ({ kids: dict.common.kids, teens: dict.common.teens, adults: dict.common.adults })[a] ?? a)
-                          .join("، ")}
-                      </dd>
+                      <h3 className={`${img ? "mt-3" : "mt-7"} text-[clamp(1.35rem,2.2vw,1.8rem)] font-extrabold leading-snug text-ink`}>
+                        {pick(course.title, locale)}
+                      </h3>
+                      <p className="mt-2 line-clamp-2 max-w-md text-base leading-relaxed text-ink-soft">{pick(course.summary, locale)}</p>
+
+                      <div className="mt-auto pt-7">
+                      <div className="flex items-end justify-between gap-4 border-t border-line pt-5">
+                        <dl className="flex flex-wrap gap-x-7 gap-y-2 text-sm">
+                          <div>
+                            <dt className="text-xs text-muted">{dict.courses.age}</dt>
+                            <dd className="mt-0.5 text-ink">{ages}</dd>
+                          </div>
+                          {course.sessionsCount != null && (
+                            <div>
+                              <dt className="text-xs text-muted">{dict.courses.sessionsCount}</dt>
+                              <dd className="mt-0.5 text-ink">
+                                {course.sessionsCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
+                              </dd>
+                            </div>
+                          )}
+                          {course.price != null && (
+                            <div>
+                              <dt className="text-xs text-muted">{dict.courses.price}</dt>
+                              <dd className="mt-0.5 font-bold text-ink">{formatPrice(course.price)}</dd>
+                            </div>
+                          )}
+                        </dl>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-ink transition-all duration-300 group-hover:border-accent group-hover:bg-accent">
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="rtl:-scale-x-100">
+                            <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      </div>
+                      </div>
                     </div>
-                    {course.sessionsCount != null && (
-                      <div>
-                        <dt className="text-xs text-muted">{dict.courses.sessionsCount}</dt>
-                        <dd className="mt-0.5 text-ink">
-                          {course.sessionsCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
-                        </dd>
-                      </div>
-                    )}
-                    {course.price != null && (
-                      <div>
-                        <dt className="text-xs text-muted">{dict.courses.price}</dt>
-                        <dd className="mt-0.5 font-bold text-ink">{formatPrice(course.price)}</dd>
-                      </div>
-                    )}
-                  </dl>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-ink transition-all duration-300 group-hover:border-accent group-hover:bg-accent">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="rtl:-scale-x-100">
-                      <path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </div>
-              </Link>
+                  </Link>
+                );
+              })()}
             </Reveal>
           ))}
         </div>

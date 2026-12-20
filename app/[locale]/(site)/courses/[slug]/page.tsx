@@ -108,6 +108,19 @@ export default async function CourseDetail({
   const T = (f: string, e: string) => (fa ? f : e);
   const nf = (n: number) => n.toLocaleString(fa ? "fa-IR" : "en-US");
 
+  // Full description, split into readable paragraphs (blank/new lines first,
+  // otherwise grouped ~3 sentences so a wall of text becomes digestible).
+  const summaryText = pick(course.summary, l).trim();
+  const aboutParagraphs: string[] = (() => {
+    if (summaryText.length < 140) return [];
+    const byLine = summaryText.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    if (byLine.length > 1) return byLine;
+    const sentences = summaryText.match(/[^.!؟?]+[.!؟?]+(\s|$)|[^.!؟?]+$/g)?.map((x) => x.trim()) ?? [summaryText];
+    const out: string[] = [];
+    for (let i = 0; i < sentences.length; i += 3) out.push(sentences.slice(i, i + 3).join(" "));
+    return out;
+  })();
+
   const meta: Array<{ label: string; value: string }> = [
     { label: dict.courses.level, value: pick(course.level, l) },
     { label: dict.courses.age, value: ageLabel(course, l) },
@@ -156,15 +169,21 @@ export default async function CourseDetail({
       >
         {heroImage ? (
           <>
-            {/* the picture is the hero background */}
+            {/* the picture is the hero background: a soft blurred fill + the full, uncropped picture */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroImage} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
+            <img src={heroImage} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover blur-2xl saturate-125" />
             <span aria-hidden className="pointer-events-none absolute inset-0 bg-slate/25" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={heroImage}
+              alt=""
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 end-0 h-full w-auto max-w-[70%] object-contain object-right rtl:object-left lg:end-[8%]"
+            />
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 from-slate/85 via-slate/40 to-transparent ltr:bg-gradient-to-r rtl:bg-gradient-to-l"
+              className="pointer-events-none absolute inset-0 from-slate/80 via-slate/35 to-transparent ltr:bg-gradient-to-r rtl:bg-gradient-to-l"
             />
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate/50 to-transparent" />
           </>
         ) : (
           <>
@@ -197,12 +216,12 @@ export default async function CourseDetail({
               </div>
             </Reveal>
             <Reveal delay={140}>
-              <h1 className={`mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold leading-[1.15] ${heroImage ? "text-white" : "text-ink"}`}>
+              <h1 className={`mt-4 text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.25] ${heroImage ? "text-white" : "text-ink"}`}>
                 {pick(course.title, l)}
               </h1>
             </Reveal>
             <Reveal delay={200}>
-              <p className={`mt-3 max-w-xl text-base leading-relaxed md:text-lg ${heroImage ? "text-white/85" : "text-ink-soft"}`}>
+              <p className={`mt-3 line-clamp-2 max-w-xl text-base leading-relaxed md:text-lg ${heroImage ? "text-white/85" : "text-ink-soft"}`}>
                 {pick(course.summary, l)}
               </p>
             </Reveal>
@@ -213,8 +232,8 @@ export default async function CourseDetail({
               {meta.map((m) => (
                 <div
                   key={m.label}
-                  className={`rounded-xl border px-4 py-3 backdrop-blur ${
-                    heroImage ? "border-white/20 bg-white/10" : "border-line bg-paper/80 shadow-sm"
+                  className={`rounded-xl border px-4 py-3 backdrop-blur-md ${
+                    heroImage ? "border-white/25 bg-slate/70 shadow-lg" : "border-line bg-paper/80 shadow-sm"
                   }`}
                 >
                   <dt className={`text-xs ${heroImage ? "text-white/70" : "text-muted"}`}>{m.label}</dt>
@@ -229,8 +248,23 @@ export default async function CourseDetail({
       <section className="section-x py-12 pb-28 md:py-16 lg:pb-16">
         <div className="container-editorial grid items-start gap-10 lg:grid-cols-[1.6fr_0.8fr] lg:gap-14">
           <div className="min-w-0">
+            {/* about — the full description lives here so the hero stays compact */}
+            {aboutParagraphs.length > 0 && (
+              <div className="mb-14">
+                <SectionTitle>{T("دربارهٔ این دوره", "About this course")}</SectionTitle>
+                <div className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-sm md:p-8">
+                  <div className="flex max-w-prose flex-col gap-4 text-[0.98rem] leading-8 text-ink-soft">
+                    {aboutParagraphs.map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="grid items-start gap-14 xl:grid-cols-[1.5fr_1fr] xl:gap-10">
             {/* classes */}
-            <div id="classes" className="scroll-mt-28">
+            <div id="classes" className="min-w-0 scroll-mt-28">
               <SectionTitle>{dict.pages.availableClasses}</SectionTitle>
 
               {enrollableClasses.length === 0 ? (
@@ -238,7 +272,7 @@ export default async function CourseDetail({
                   {dict.pages.noClassesScheduled}
                 </p>
               ) : (
-                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-1">
                   {enrollableClasses.map((c) => {
                     const days = (c.schedule ?? "").split(/[،,]\s*/).filter(Boolean);
                     const left = c.capacity != null ? Math.max(0, c.capacity - c.enrolledCount) : null;
@@ -377,24 +411,22 @@ export default async function CourseDetail({
               )}
             </div>
 
-            {/* books */}
+            {/* books — beside the classes on wide screens */}
             {books.length > 0 && (
-              <div className="mt-16">
+              <div className="min-w-0">
                 <SectionTitle>{dict.courses.books}</SectionTitle>
-                <div className="no-scrollbar -mx-5 mt-6 flex snap-x gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+                <div className="mt-6 flex flex-col gap-4">
                   {books.map((b) => (
                     <Link
                       key={b.slug}
                       href={href(l, `/books/${b.slug}`)}
-                      className="group w-40 shrink-0 snap-start rounded-2xl border border-line bg-paper p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-lg sm:w-auto"
+                      className="group flex items-center gap-4 rounded-2xl border border-line bg-paper p-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-lg"
                     >
-                      <div className="overflow-hidden rounded-xl bg-sand/70 p-3">
-                        <div className="mx-auto max-w-[8.5rem] transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-105">
-                          <BookCover book={b} locale={l} />
-                        </div>
+                      <div className="w-24 shrink-0 overflow-hidden rounded-xl bg-sand/70 p-2">
+                        <BookCover book={b} locale={l} />
                       </div>
-                      <div className="px-1 pb-1 pt-4">
-                        <h3 className="line-clamp-2 font-bold leading-snug text-ink transition-colors group-hover:text-accent-deep">
+                      <div className="min-w-0 pe-2">
+                        <h3 className="line-clamp-3 font-bold leading-snug text-ink transition-colors group-hover:text-accent-deep">
                           {pick(b.title, l)}
                         </h3>
                         <p className="mt-1.5 text-xs text-muted">
@@ -406,6 +438,7 @@ export default async function CourseDetail({
                 </div>
               </div>
             )}
+            </div>
 
             {/* related */}
             {related.length > 0 && (
@@ -438,8 +471,8 @@ export default async function CourseDetail({
           </div>
 
           {/* ===== sticky enrolment card ===== */}
-          <Reveal delay={120} className="hidden lg:block">
-            <aside className="sticky top-28">
+          <Reveal delay={120} className="sticky top-28 hidden self-start lg:block">
+            <aside>
               <div className="overflow-hidden rounded-2xl border border-line bg-paper shadow-lg">
                 <div className="h-1.5 bg-gradient-to-l from-accent to-accent-deep" />
                 <div className="p-7">

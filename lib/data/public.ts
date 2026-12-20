@@ -41,7 +41,17 @@ function spineFromSlug(slug: string): [string, string] {
   return BOOK_SPINES[hash % BOOK_SPINES.length];
 }
 
-type CourseBooksRel = { course_books?: { books: { slug: string | null } | { slug: string | null }[] | null }[] | null };
+type BookRel = { slug: string | null; cover_url?: string | null };
+type CourseBooksRel = { course_books?: { books: BookRel | BookRel[] | null }[] | null };
+
+/** first recommended book that has a cover — the card/hero fallback picture */
+function firstBookCover(row: CourseBooksRel): string | undefined {
+  for (const cb of row.course_books ?? []) {
+    const b = Array.isArray(cb.books) ? cb.books[0] : cb.books;
+    if (b?.cover_url) return b.cover_url;
+  }
+  return undefined;
+}
 
 function bookSlugsFromRow(row: CourseBooksRel): string[] {
   return (row.course_books ?? [])
@@ -64,7 +74,7 @@ function mapCourse(row: CourseRow & CourseBooksRel): Course {
     language: row.language as CourseLanguage,
     category: row.category as CourseCategory,
     level: row.level ?? { fa: "", en: "" },
-    image: row.cover_url ?? undefined,
+    image: row.cover_url ?? firstBookCover(row),
     age: parseAges(row.age_group)[0] ?? "adults",
     ages: parseAges(row.age_group).length ? parseAges(row.age_group) : ["adults"],
     bookSlugs: bookSlugsFromRow(row),
@@ -130,7 +140,7 @@ export async function getCourses(): Promise<Course[]> {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("courses")
-      .select("*, course_books(books(slug))")
+      .select("*, course_books(books(slug, cover_url))")
       .order("created_at", { ascending: true });
     if (error || !data || data.length === 0) return seedCourses;
     return data.map(mapCourse);
@@ -153,7 +163,7 @@ export async function getCourseBySlug(slug: string): Promise<Course | undefined>
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("courses")
-      .select("*, course_books(books(slug))")
+      .select("*, course_books(books(slug, cover_url))")
       .eq("slug", slug)
       .maybeSingle();
     if (error || !data) return seedCourses.find((c) => c.slug === slug);
