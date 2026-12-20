@@ -29,6 +29,15 @@ function readCourseFields(formData: FormData) {
       fa: String(formData.get("summary_fa") ?? "").trim(),
       en: String(formData.get("summary_en") ?? "").trim(),
     },
+    ...((): { discount_percent: number | null; discount_amount: number | null } => {
+      const kind = String(formData.get("discount_kind") ?? "percent");
+      const n = Number(String(formData.get("discount_value") ?? "").replace(/[,٬\s]/g, "").trim());
+      if (!Number.isFinite(n) || n <= 0) return { discount_percent: null, discount_amount: null };
+      return kind === "amount"
+        ? { discount_percent: null, discount_amount: Math.round(n) }
+        : { discount_percent: n <= 99 ? Math.round(n) : null, discount_amount: null };
+    })(),
+    discount_ends_at: String(formData.get("discount_ends_at") ?? "").trim() || null,
     cover_url: String(formData.get("cover_url") ?? "").trim() || null,
     price: price ? Number(price) : null,
     sessions_count: sessionsCount ? Number(sessionsCount) : null,

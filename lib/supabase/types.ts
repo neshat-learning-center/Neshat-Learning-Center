@@ -42,6 +42,9 @@ export interface CourseRow {
   cover_url: string | null;
   summary: Localized | null;
   price: number | null;
+  discount_percent: number | null;
+  discount_amount: number | null;
+  discount_ends_at: string | null;
   sessions_count: number | null;
   created_at: string;
 }

@@ -8,6 +8,7 @@ import type { Category, Course } from "@/content/types";
 import { pick } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 import { languageLabel, categoryLabel } from "@/lib/labels";
+import { offerBadge } from "@/lib/pricing";
 import { Reveal } from "@/components/ui/Reveal";
 
 type Filter =
@@ -115,6 +116,11 @@ export function CourseGrid({
                         <span className="absolute start-4 top-4 rounded-full bg-paper/95 px-3 py-1 text-xs font-medium text-ink shadow-sm">
                           {badgeLabel(course)}
                         </span>
+                        {course.offer && (
+                          <span className="absolute end-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-slate shadow-sm">
+                            {offerBadge(course.offer, locale)}
+                          </span>
+                        )}
                       </div>
                     )}
                     <span
@@ -128,7 +134,14 @@ export function CourseGrid({
                           <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
                           {pick(course.level, locale)}
                         </span>
-                        {!img && <span className="rounded-full bg-sand px-3 py-1 text-xs text-ink-soft">{badgeLabel(course)}</span>}
+                        {!img && (
+                          <span className="flex items-center gap-2">
+                            {course.offer && (
+                              <span className="rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-slate">{offerBadge(course.offer, locale)}</span>
+                            )}
+                            <span className="rounded-full bg-sand px-3 py-1 text-xs text-ink-soft">{badgeLabel(course)}</span>
+                          </span>
+                        )}
                       </div>
 
                       <h3 className={`${img ? "mt-3" : "mt-7"} text-[clamp(1.35rem,2.2vw,1.8rem)] font-extrabold leading-snug text-ink`}>
@@ -154,7 +167,14 @@ export function CourseGrid({
                           {course.price != null && (
                             <div>
                               <dt className="text-xs text-muted">{dict.courses.price}</dt>
-                              <dd className="mt-0.5 font-bold text-ink">{formatPrice(course.price)}</dd>
+                              {course.offer ? (
+                                <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                                  <span className="font-bold text-accent-deep">{formatPrice(course.offer.finalPrice)}</span>
+                                  <s className="text-xs text-muted">{course.price.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}</s>
+                                </dd>
+                              ) : (
+                                <dd className="mt-0.5 font-bold text-ink">{formatPrice(course.price)}</dd>
+                              )}
                             </div>
                           )}
                         </dl>

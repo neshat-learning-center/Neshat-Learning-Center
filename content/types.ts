@@ -97,6 +97,8 @@ export interface Course {
   age: AgeGroup;
   /** every age group the course is for (a course can serve several) */
   ages?: AgeGroup[];
+  /** currently-valid discount (computed server-side; see lib/pricing.ts) */
+  offer?: import("@/lib/pricing").CourseOffer;
   /** cover image — shown on the course card/detail page, not tied to a class */
   image?: string;
   /** recommended books' slugs — a course can have more than one */

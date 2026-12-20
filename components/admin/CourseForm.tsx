@@ -8,6 +8,7 @@ import { LANGUAGES } from "@/content/languages";
 import { COURSE_CATEGORIES } from "@/content/course-categories";
 import { CEFR_LEVELS } from "@/content/cefr";
 import { Field, TextInput, TextArea, Select, MultiSelect, SubmitButton } from "@/components/admin/fields";
+import { DatePicker } from "@/components/admin/DatePicker";
 import { FileUploadField } from "@/components/admin/FileUploadField";
 import { createCourse, updateCourse, type AdminFormState } from "@/lib/actions/admin/courses";
 
@@ -123,6 +124,29 @@ export function CourseForm({
             defaultValue={course?.sessions_count ?? ""}
           />
         </Field>
+      </div>
+
+      <div className="rounded-xl border border-line bg-sand/40 p-5">
+        <p className="text-sm font-bold text-ink">{locale === "fa" ? "تخفیف / پیشنهاد ویژه (اختیاری)" : "Offer / discount (optional)"}</p>
+        <p className="mt-1 text-xs text-muted">
+          {locale === "fa"
+            ? "قیمت اصلی خط می‌خورد و قیمت جدید با نشان تخفیف روی کارت و صفحهٔ دوره نمایش داده می‌شود. بدون تاریخ پایان، تخفیف تا زمانی که خالی نکنید فعال می‌ماند."
+            : "The original price is struck through and the new price shows with a badge on the card and course page. With no end date the offer stays on until you clear it."}
+        </p>
+        <div className="mt-4 grid gap-6 sm:grid-cols-2">
+          <Field label={locale === "fa" ? "نوع تخفیف" : "Type of discount"}>
+            <Select name="discount_kind" defaultValue={course?.discount_amount ? "amount" : "percent"}>
+              <option value="percent">{locale === "fa" ? "درصدی (٪)" : "Percentage (%)"}</option>
+              <option value="amount">{locale === "fa" ? "مبلغ ثابت (تومان)" : "Fixed amount (Toman)"}</option>
+            </Select>
+          </Field>
+          <Field label={locale === "fa" ? "مقدار تخفیف" : "Discount value"} note={locale === "fa" ? "مثلاً ۲۰ (درصد) یا ۵۰۰۰۰۰ (تومان)" : "e.g. 20 (%) or 500000 (Toman)"}>
+            <TextInput name="discount_value" type="number" min={1} dir="ltr" className="text-start" defaultValue={course?.discount_amount ?? course?.discount_percent ?? ""} />
+          </Field>
+          <Field label={locale === "fa" ? "آخرین روز تخفیف" : "Last day of the offer"}>
+            <DatePicker name="discount_ends_at" locale={locale} defaultValue={course?.discount_ends_at} clearLabel={a.clear} todayLabel={a.today} />
+          </Field>
+        </div>
       </div>
 
       <FileUploadField

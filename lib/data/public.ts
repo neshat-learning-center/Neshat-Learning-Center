@@ -7,6 +7,7 @@ import { teachers as seedTeachers } from "@/content/teachers";
 import { books as seedBooks } from "@/content/books";
 import { posts as seedPosts } from "@/content/journal";
 import type { CourseRow, Profile, BookRow, BlogPostRow } from "@/lib/supabase/types";
+import { activeOffer } from "@/lib/pricing";
 import { isCefrLevel, type CefrLevel } from "@/content/cefr";
 
 export { languageLabel, categoryLabel } from "@/lib/labels";
@@ -80,6 +81,7 @@ function mapCourse(row: CourseRow & CourseBooksRel): Course {
     bookSlugs: bookSlugsFromRow(row),
     summary: row.summary ?? { fa: "", en: "" },
     price: row.price ?? undefined,
+    offer: activeOffer(row.price, row.discount_percent, row.discount_amount, row.discount_ends_at),
     sessionsCount: row.sessions_count ?? undefined,
     levelCode: row.level_code && isCefrLevel(row.level_code) ? row.level_code : undefined,
   };

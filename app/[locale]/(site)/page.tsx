@@ -61,7 +61,7 @@ export default async function HomePage({
       level: pick(c.level, l),
       age: c.age,
       ages: c.ages ?? [c.age],
-      price: c.price,
+      price: c.offer?.finalPrice ?? c.price,
       sessionsCount: c.sessionsCount,
       languageFa: languageLabel(c.language, "fa"),
       languageEn: languageLabel(c.language, "en"),

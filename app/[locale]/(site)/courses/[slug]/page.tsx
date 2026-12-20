@@ -16,6 +16,7 @@ import { getCourseIdBySlug, listEnrollableClasses } from "@/lib/data/enrollment"
 import { enrollInClass, unenrollFromClass } from "@/lib/actions/enrollment";
 import { getSession } from "@/lib/auth";
 import { href } from "@/lib/utils";
+import { daysLeft, offerBadge } from "@/lib/pricing";
 import { Reveal } from "@/components/ui/Reveal";
 import { BookCover } from "@/components/ui/BookCover";
 
@@ -120,6 +121,15 @@ export default async function CourseDetail({
     for (let i = 0; i < sentences.length; i += 3) out.push(sentences.slice(i, i + 3).join(" "));
     return out;
   })();
+
+  const left = course.offer ? daysLeft(course.offer.endsAt) : null;
+  const offerNote = course.offer
+    ? left == null
+      ? T("پیشنهاد ویژه", "Special offer")
+      : left <= 1
+        ? T("آخرین روز تخفیف!", "Last day of the offer!")
+        : T(`${nf(left)} روز تا پایان تخفیف`, `${left} days left on this offer`)
+    : null;
 
   const meta: Array<{ label: string; value: string }> = [
     { label: dict.courses.level, value: pick(course.level, l) },
@@ -478,10 +488,23 @@ export default async function CourseDetail({
                 <div className="p-7">
                   {course.price != null && (
                     <>
-                      <p className="text-xs text-muted">{dict.courses.price}</p>
-                      <p className="mt-1 text-[2rem] font-extrabold leading-tight text-ink">
-                        {nf(course.price)} <span className="text-base font-bold text-muted">{dict.courses.toman}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs text-muted">{dict.courses.price}</p>
+                        {course.offer && (
+                          <span className="rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-slate">
+                            {offerBadge(course.offer, l)}
+                          </span>
+                        )}
+                      </div>
+                      {course.offer && (
+                        <p className="mt-2 text-base text-muted line-through decoration-red-500/70">
+                          {nf(course.price)} {dict.courses.toman}
+                        </p>
+                      )}
+                      <p className={`${course.offer ? "mt-0.5" : "mt-1"} text-[2rem] font-extrabold leading-tight ${course.offer ? "text-accent-deep" : "text-ink"}`}>
+                        {nf(course.offer?.finalPrice ?? course.price)} <span className="text-base font-bold text-muted">{dict.courses.toman}</span>
                       </p>
+                      {offerNote && <p className="mt-2 rounded-lg bg-accent-wash px-3 py-2 text-xs font-medium text-accent-deep">{offerNote}</p>}
                       {course.sessionsCount != null && (
                         <p className="mt-1 text-xs text-muted">
                           {nf(course.sessionsCount)} {dict.courses.sessions}
@@ -522,7 +545,10 @@ export default async function CourseDetail({
           {course.price != null && (
             <div className="shrink-0">
               <p className="text-[0.7rem] text-muted">{dict.courses.price}</p>
-              <p className="text-base font-extrabold text-ink">{formatPrice(course.price, l, dict.courses.toman)}</p>
+              <p className="text-base font-extrabold text-ink">
+                {formatPrice(course.offer?.finalPrice ?? course.price, l, dict.courses.toman)}
+                {course.offer && <s className="ms-2 text-xs font-normal text-muted">{nf(course.price)}</s>}
+              </p>
             </div>
           )}
           <div className="flex-1">{cta}</div>
