@@ -27,7 +27,7 @@ export function LeadForm({
   showLevel?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<LeadFormState, FormData>(
-    submitLead.bind(null, kind),
+    submitLead.bind(null, kind, locale),
     {},
   );
   const formRef = useRef<HTMLFormElement>(null);
@@ -35,6 +35,12 @@ export function LeadForm({
 
   useEffect(() => {
     if (state.success) formRef.current?.reset();
+  }, [state.success]);
+
+  // When the form was opened — the server ignores submissions that arrive faster than a person could type them.
+  const openedRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (openedRef.current) openedRef.current.value = String(Date.now());
   }, [state.success]);
 
   if (state.success) {
@@ -55,6 +61,14 @@ export function LeadForm({
 
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-7">
+      <input ref={openedRef} type="hidden" name="opened_at" defaultValue="" />
+      {/* honeypot: invisible to people, tempting to bots */}
+      <div aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="grid gap-7 sm:grid-cols-2">
         <label className="flex flex-col gap-2">
           <span className={labelCls}>
