@@ -20,4 +20,5 @@ export const COURSE_CATEGORIES: { value: CourseCategory; fa: string; en: string 
   { value: "grammar", fa: "دستور زبان", en: "Grammar" },
   { value: "academic", fa: "آکادمیک", en: "Academic" },
   { value: "translation", fa: "ترجمه", en: "Translation" },
+  { value: "offline", fa: "آفلاین", en: "Offline" },
 ];

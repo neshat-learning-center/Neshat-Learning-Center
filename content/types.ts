@@ -47,7 +47,8 @@ export type CourseCategory =
   | "intensive"
   | "grammar"
   | "academic"
-  | "translation";
+  | "translation"
+  | "offline";
 
 export type AgeGroup = "kids" | "teens" | "adults";
 
