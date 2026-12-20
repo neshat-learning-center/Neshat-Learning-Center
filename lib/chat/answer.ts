@@ -22,6 +22,7 @@ export interface ChatKnowledge {
     title: string;
     level: string;
     age: "kids" | "teens" | "adults";
+    ages?: Array<"kids" | "teens" | "adults">;
     price?: number;
     sessionsCount?: number;
     languageFa: string;
@@ -82,7 +83,7 @@ export function answer(input: string, k: ChatKnowledge): ChatReply {
       : has(t, ["بزرگسال", "adult"])
         ? "adults"
         : null;
-  const byAge = ageKey ? k.courses.filter((c) => c.age === ageKey) : [];
+  const byAge = ageKey ? k.courses.filter((c) => (c.ages ?? [c.age]).includes(ageKey)) : [];
   const wantsPrice = has(t, ["قیمت", "هزینه", "شهریه", "چند", "price", "cost", "fee", "how much", "tuition"]);
 
   const courseLinks = (list: typeof k.courses): ChatLink[] =>

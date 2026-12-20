@@ -24,7 +24,7 @@ function readCourseFields(formData: FormData) {
       en: String(formData.get("level_en") ?? "").trim(),
     },
     level_code: String(formData.get("level_code") ?? "").trim() || null,
-    age_group: String(formData.get("age_group") ?? "").trim() || null,
+    age_group: formData.getAll("age_group").map(String).filter(Boolean).join(",") || null,
     summary: {
       fa: String(formData.get("summary_fa") ?? "").trim(),
       en: String(formData.get("summary_en") ?? "").trim(),

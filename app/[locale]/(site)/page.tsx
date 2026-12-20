@@ -60,6 +60,7 @@ export default async function HomePage({
       title: pick(c.title, l),
       level: pick(c.level, l),
       age: c.age,
+      ages: c.ages ?? [c.age],
       price: c.price,
       sessionsCount: c.sessionsCount,
       languageFa: languageLabel(c.language, "fa"),

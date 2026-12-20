@@ -89,14 +89,11 @@ export function CourseForm({
       </Field>
 
       <Field label={a.ageGroup}>
-        <Select name="age_group" defaultValue={course?.age_group ?? ""}>
-          <option value="">—</option>
-          {AGE_GROUPS.map((g) => (
-            <option key={g.value} value={g.value}>
-              {g[locale]}
-            </option>
-          ))}
-        </Select>
+        <MultiSelect
+          name="age_group"
+          options={AGE_GROUPS.map((g) => ({ value: g.value, label: g[locale] }))}
+          defaultValues={(course?.age_group ?? "").split(",").map((s) => s.trim()).filter(Boolean)}
+        />
       </Field>
 
       {books.length > 0 && (

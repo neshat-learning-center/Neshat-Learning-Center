@@ -38,12 +38,14 @@ export async function generateMetadata({
   };
 }
 
-const ageLabel = (age: Course["age"], locale: Locale) =>
-  ({
+const ageLabel = (c: Course, locale: Locale) =>
+  (c.ages ?? [c.age])
+    .map((age) => ({
     kids: { fa: "کودکان", en: "Kids" },
     teens: { fa: "نوجوانان", en: "Teens" },
     adults: { fa: "بزرگسالان", en: "Adults" },
-  })[age][locale];
+  })[age][locale])
+    .join("، ");
 
 /** `start_date` is a bare "YYYY-MM-DD" calendar date, not a moment in time —
  * force UTC so it never shifts a day depending on the server's timezone. */
@@ -105,7 +107,7 @@ export default async function CourseDetail({
 
   const meta: Array<{ label: string; value: string }> = [
     { label: dict.courses.level, value: pick(course.level, l) },
-    { label: dict.courses.age, value: ageLabel(course.age, l) },
+    { label: dict.courses.age, value: ageLabel(course, l) },
     ...(course.sessionsCount != null
       ? [{ label: dict.courses.sessionsCount, value: `${nf(course.sessionsCount)} ${dict.courses.sessions}` }]
       : []),

@@ -50,7 +50,7 @@ export function CourseGrid({
   const filtered = useMemo(() => {
     const f = filters.find((x) => x.key === active) ?? filters[0];
     if (f.kind === "all") return courses;
-    if (f.kind === "age") return courses.filter((c) => c.age === f.value);
+    if (f.kind === "age") return courses.filter((c) => (c.ages ?? [c.age]).includes(f.value));
     return courses.filter((c) =>
       f.filter.by === "language" ? c.language === f.filter.value : c.category === f.filter.value,
     );
@@ -118,7 +118,9 @@ export function CourseGrid({
                     <div>
                       <dt className="text-xs text-muted">{dict.courses.age}</dt>
                       <dd className="mt-0.5 text-ink">
-                        {{ kids: dict.common.kids, teens: dict.common.teens, adults: dict.common.adults }[course.age] ?? course.age}
+                        {(course.ages ?? [course.age])
+                          .map((a) => ({ kids: dict.common.kids, teens: dict.common.teens, adults: dict.common.adults })[a] ?? a)
+                          .join("، ")}
                       </dd>
                     </div>
                     {course.sessionsCount != null && (

@@ -93,7 +93,10 @@ export interface Course {
   language: CourseLanguage;
   category: CourseCategory;
   level: Localized;
+  /** first/primary age group (legacy single value) */
   age: AgeGroup;
+  /** every age group the course is for (a course can serve several) */
+  ages?: AgeGroup[];
   /** cover image — shown on the course card/detail page, not tied to a class */
   image?: string;
   /** recommended books' slugs — a course can have more than one */

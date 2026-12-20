@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { Category, Course, Teacher, Book, Post, CourseCategory, CourseLanguage, LanguageKey } from "@/content/types";
+import type { Category, Course, Teacher, Book, Post, CourseCategory, CourseLanguage, LanguageKey, AgeGroup } from "@/content/types";
 import { categories as seedCategories } from "@/content/categories";
 import { courses as seedCourses } from "@/content/courses";
 import { teachers as seedTeachers } from "@/content/teachers";
@@ -50,6 +50,13 @@ function bookSlugsFromRow(row: CourseBooksRel): string[] {
     .filter((s): s is string => !!s);
 }
 
+function parseAges(v: string | null): AgeGroup[] {
+  return (v ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s): s is AgeGroup => s === "kids" || s === "teens" || s === "adults");
+}
+
 function mapCourse(row: CourseRow & CourseBooksRel): Course {
   return {
     slug: row.slug,
@@ -57,7 +64,8 @@ function mapCourse(row: CourseRow & CourseBooksRel): Course {
     language: row.language as CourseLanguage,
     category: row.category as CourseCategory,
     level: row.level ?? { fa: "", en: "" },
-    age: (row.age_group as Course["age"]) ?? "adults",
+    age: parseAges(row.age_group)[0] ?? "adults",
+    ages: parseAges(row.age_group).length ? parseAges(row.age_group) : ["adults"],
     bookSlugs: bookSlugsFromRow(row),
     summary: row.summary ?? { fa: "", en: "" },
     price: row.price ?? undefined,
