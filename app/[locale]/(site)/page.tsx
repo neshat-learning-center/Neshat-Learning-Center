@@ -80,7 +80,7 @@ export default async function HomePage({
       <Hero dict={dict} locale={l} />
       <CourseDiscovery dict={dict} locale={l} categories={categories} />
       <WhyNeshat dict={dict} locale={l} />
-      <Courses dict={dict} locale={l} courses={courses} categories={categories} />
+      <Courses dict={dict} locale={l} courses={pickRandom(courses, courses.length)} categories={categories} />
       <Teachers dict={dict} locale={l} teachers={pickRandom(teachers, 4)} />
       <LearningModes dict={dict} locale={l} />
       <EventsTeaser events={events} locale={l} />

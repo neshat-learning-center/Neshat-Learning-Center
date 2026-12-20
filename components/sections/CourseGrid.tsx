@@ -22,6 +22,7 @@ export function CourseGrid({
   categories,
   initialFilter = "all",
   limit,
+  showImages = true,
 }: {
   dict: Dictionary;
   locale: Locale;
@@ -30,6 +31,8 @@ export function CourseGrid({
   initialFilter?: string;
   /** cap on cards shown (applied after filtering) — used by the homepage */
   limit?: number;
+  /** show each course's picture band (courses page); the homepage preview stays text-only */
+  showImages?: boolean;
 }) {
   const [active, setActive] = useState(initialFilter);
 
@@ -89,7 +92,7 @@ export function CourseGrid({
           {shown.map((course, i) => (
             <Reveal key={course.slug} delay={(i % 2) * 80}>
               {(() => {
-                const img = course.image;
+                const img = showImages ? course.image : undefined;
                 const ages = (course.ages ?? [course.age])
                   .map((x) => ({ kids: dict.common.kids, teens: dict.common.teens, adults: dict.common.adults })[x] ?? x)
                   .join("، ");
