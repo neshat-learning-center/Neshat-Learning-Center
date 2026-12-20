@@ -50,7 +50,7 @@ export function TeacherOverview({
                   </div>
                   <div>
                     <dt className="text-xs text-muted">{d.schedule}</dt>
-                    <dd className="text-ink">{c.schedule}</dd>
+                    <dd className="text-ink">{c.schedule || "—"}</dd>
                   </div>
                 </dl>
                 <div className="mt-5 flex items-center gap-5">

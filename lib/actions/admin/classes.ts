@@ -93,7 +93,6 @@ export async function createClass(
   formData: FormData,
 ): Promise<AdminFormState> {
   const { slotsError, ...fields } = readClassFields(formData);
-  if (!fields.schedule_days) return { error: "schedule-days-required" };
   if (slotsError) return { error: slotsError };
   const supabase = await createClient();
   const title = await buildClassTitle(supabase, fields.course_id, fields.schedule, fields.schedule_en);
@@ -112,7 +111,6 @@ export async function updateClass(
   formData: FormData,
 ): Promise<AdminFormState> {
   const { slotsError, ...fields } = readClassFields(formData);
-  if (!fields.schedule_days) return { error: "schedule-days-required" };
   if (slotsError) return { error: slotsError };
   const supabase = await createClient();
   const title = await buildClassTitle(supabase, fields.course_id, fields.schedule, fields.schedule_en);

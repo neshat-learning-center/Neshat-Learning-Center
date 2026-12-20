@@ -39,7 +39,7 @@ export function StudentOverview({ dict, locale, data, join, account }: { dict: D
                   </div>
                   <div>
                     <dt className="text-xs text-muted">{d.schedule}</dt>
-                    <dd className="text-ink">{c.schedule}</dd>
+                    <dd className="text-ink">{c.schedule || "—"}</dd>
                   </div>
                 </dl>
                 <div className="mt-5">
@@ -137,7 +137,7 @@ export function StudentOverview({ dict, locale, data, join, account }: { dict: D
             {data.classes.map((c) => (
               <li key={c.id} className="flex items-center justify-between px-6 py-4">
                 <span className="font-medium text-ink">{c.title}</span>
-                <span className="text-sm text-muted">{c.schedule}</span>
+                <span className="text-sm text-muted">{c.schedule || "—"}</span>
               </li>
             ))}
           </ul>

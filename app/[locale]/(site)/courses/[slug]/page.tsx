@@ -303,7 +303,7 @@ export default async function CourseDetail({
                                   </span>
                                 ))
                               ) : (
-                                <span className="text-sm text-muted">—</span>
+                                <span className="text-sm text-muted">{T("بدون زمان‌بندی ثابت", "No fixed schedule")}</span>
                               )}
                             </div>
                             <span className="shrink-0 rounded-full bg-accent-wash px-3 py-1 text-xs font-medium text-accent-deep ring-1 ring-accent/30">

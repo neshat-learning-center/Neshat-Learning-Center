@@ -75,13 +75,19 @@ export function ClassScheduleField({ locale, klass, labels }: { locale: Locale; 
           </label>
         )}
 
-        {same || picked.length <= 1 ? (
+        {picked.length === 0 ? (
+          <p className="mt-2 rounded-lg border border-dashed border-line-strong bg-sand/40 px-4 py-3 text-sm text-muted">
+            {locale === "fa"
+              ? "روز و ساعت اختیاری است — برای دوره‌های آفلاین یا خودآموز که زمان ثابتی ندارند، روزی انتخاب نکنید."
+              : "Days and times are optional — for offline or self-paced courses with no fixed schedule, leave the days empty."}
+          </p>
+        ) : same || picked.length <= 1 ? (
           <div className="mt-2 grid gap-6 sm:grid-cols-2">
             <Field label={labels.classStartTime}>
-              <TimeSelect name="start_time" required defaultValue={first?.start} />
+              <TimeSelect name="start_time" required={picked.length > 0} defaultValue={first?.start} />
             </Field>
             <Field label={labels.classEndTime}>
-              <TimeSelect name="end_time" required defaultValue={first?.end} />
+              <TimeSelect name="end_time" required={picked.length > 0} defaultValue={first?.end} />
             </Field>
           </div>
         ) : (
