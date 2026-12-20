@@ -29,6 +29,7 @@ function readCourseFields(formData: FormData) {
       fa: String(formData.get("summary_fa") ?? "").trim(),
       en: String(formData.get("summary_en") ?? "").trim(),
     },
+    cover_url: String(formData.get("cover_url") ?? "").trim() || null,
     price: price ? Number(price) : null,
     sessions_count: sessionsCount ? Number(sessionsCount) : null,
   };

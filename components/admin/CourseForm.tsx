@@ -8,6 +8,7 @@ import { LANGUAGES } from "@/content/languages";
 import { COURSE_CATEGORIES } from "@/content/course-categories";
 import { CEFR_LEVELS } from "@/content/cefr";
 import { Field, TextInput, TextArea, Select, MultiSelect, SubmitButton } from "@/components/admin/fields";
+import { FileUploadField } from "@/components/admin/FileUploadField";
 import { createCourse, updateCourse, type AdminFormState } from "@/lib/actions/admin/courses";
 
 const AGE_GROUPS = [
@@ -123,6 +124,25 @@ export function CourseForm({
           />
         </Field>
       </div>
+
+      <FileUploadField
+        bucket="books"
+        pathPrefix={`courses/${course?.id ?? "new"}/hero`}
+        accept="image/*"
+        hiddenInputName="cover_url"
+        currentUrl={course?.cover_url}
+        previewAsImage
+        label={locale === "fa" ? "تصویر صفحهٔ دوره (اختیاری)" : "Course page picture (optional)"}
+        chooseLabel={a.chooseFile}
+        changeLabel={a.changeFile}
+        removeLabel={a.removePicture}
+        uploadingLabel={a.uploading}
+      />
+      <p className="-mt-4 text-xs text-muted">
+        {locale === "fa"
+          ? "اگر تصویری انتخاب نکنید و برای دوره کتاب تعیین شده باشد، تصویر جلد کتاب نمایش داده می‌شود."
+          : "If left empty and the course has a book, the book's cover is shown automatically."}
+      </p>
 
       <Field label={a.summaryFa}>
         <TextArea name="summary_fa" rows={3} defaultValue={course?.summary?.fa ?? ""} />

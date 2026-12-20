@@ -64,6 +64,7 @@ function mapCourse(row: CourseRow & CourseBooksRel): Course {
     language: row.language as CourseLanguage,
     category: row.category as CourseCategory,
     level: row.level ?? { fa: "", en: "" },
+    image: row.cover_url ?? undefined,
     age: parseAges(row.age_group)[0] ?? "adults",
     ages: parseAges(row.age_group).length ? parseAges(row.age_group) : ["adults"],
     bookSlugs: bookSlugsFromRow(row),

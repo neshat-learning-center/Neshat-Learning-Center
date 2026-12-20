@@ -95,6 +95,9 @@ export default async function CourseDetail({
       )
     : [];
 
+  /** admin-chosen picture wins; otherwise the first recommended book's cover */
+  const heroImage = course.image ?? books.find((b) => b.cover)?.cover;
+
   const session = await getSession();
   const courseId = await getCourseIdBySlug(course.slug);
   const enrollableClasses = courseId
@@ -158,7 +161,8 @@ export default async function CourseDetail({
             </nav>
           </Reveal>
 
-          <div className="mt-8 max-w-3xl">
+          <div className="mt-8 flex flex-col-reverse items-start gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+          <div className="max-w-3xl">
             <Reveal delay={80}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-slate">
@@ -177,6 +181,15 @@ export default async function CourseDetail({
             <Reveal delay={200}>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{pick(course.summary, l)}</p>
             </Reveal>
+          </div>
+          {heroImage && (
+            <Reveal delay={160}>
+              <div className="w-40 shrink-0 overflow-hidden rounded-lg shadow-[0_24px_48px_-20px_rgba(38,37,40,0.55)] ring-1 ring-black/10 sm:w-48 lg:w-60">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={heroImage} alt={pick(course.title, l)} className="block h-auto w-full object-cover" />
+              </div>
+            </Reveal>
+          )}
           </div>
 
           <Reveal delay={260}>
