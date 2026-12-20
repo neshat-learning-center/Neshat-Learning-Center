@@ -27,6 +27,8 @@ export function FileUploadField({
   removeLabel = "حذف تصویر",
   storePathOnly = false,
   userFolder = false,
+  maxBytes = MAX_UPLOAD_BYTES,
+  allowRemove = false,
 }: {
   bucket: "avatars" | "books" | "materials" | "homework" | "receipts";
   pathPrefix: string;
@@ -49,9 +51,16 @@ export function FileUploadField({
   storePathOnly?: boolean;
   /** Student submissions: file under `<prefix>/submissions/<my user id>/` so only I, the teacher and admins can see it. */
   userFolder?: boolean;
+  /** Client-side size cap in bytes; `null` = no cap here (the storage server's own limit still applies). */
+  maxBytes?: number | null;
+  /** Show a remove button for non-image files too. */
+  allowRemove?: boolean;
 }) {
   const inputId = useId();
-  const tooBigMessage = "حجم فایل بیشتر از ۲۵ مگابایت است. / File is larger than 25 MB.";
+  const tooBigMessage =
+    maxBytes === null
+      ? "حجم فایل بیشتر از حد مجاز فضای ذخیره‌سازی است. / File exceeds the storage size limit."
+      : "حجم فایل بیشتر از ۲۵ مگابایت است. / File is larger than 25 MB.";
   const notAllowedMessage = "اجازه‌ی بارگذاری این فایل را نداری. / You aren't allowed to upload this file.";
   const failMessage = "بارگذاری انجام نشد؛ دوباره تلاش کن. / Upload failed — please try again.";
   const [url, setUrl] = useState(currentUrl ?? "");
@@ -63,7 +72,7 @@ export function FileUploadField({
     const file = e.target.files?.[0];
     if (!file) return;
     setError(undefined);
-    if (file.size > MAX_UPLOAD_BYTES) {
+    if (maxBytes !== null && file.size > maxBytes) {
       setError(tooBigMessage);
       e.target.value = "";
       return;
@@ -125,7 +134,7 @@ export function FileUploadField({
           />
         </label>
 
-        {previewAsImage && url && !uploading && (
+        {(previewAsImage || allowRemove) && url && !uploading && (
           <button
             type="button"
             onClick={() => setUrl("")}

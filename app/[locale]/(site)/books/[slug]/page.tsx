@@ -10,6 +10,13 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { BookCover } from "@/components/ui/BookCover";
 
+/** Supabase public URLs accept `?download=<name>` to force a download instead of opening the PDF in the tab. */
+function downloadHref(url: string, title: string) {
+  if (!url.includes("/storage/v1/object/public/")) return url;
+  const name = `${title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "book"}.pdf`;
+  return `${url}${url.includes("?") ? "&" : "?"}download=${encodeURIComponent(name)}`;
+}
+
 export function generateStaticParams() {
   return locales.flatMap((locale) => seedBooks.map((b) => ({ locale, slug: b.slug })));
 }
@@ -80,8 +87,8 @@ export default async function BookDetail({
 
             {book.fileUrl && (
               <div className="mt-8">
-                <Button href={book.fileUrl} variant="accent" arrow>
-                  {dict.pages.download}
+                <Button href={downloadHref(book.fileUrl, pick(book.title, l))} variant="accent" arrow download target="_blank" rel="noopener noreferrer">
+                  {l === "fa" ? "دانلود کتاب (PDF)" : "Download book (PDF)"}
                 </Button>
               </div>
             )}

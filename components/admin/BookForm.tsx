@@ -87,13 +87,17 @@ export function BookForm({
         <FileUploadField
           bucket="books"
           pathPrefix={`${pathPrefix}/file`}
-          accept=".pdf,.doc,.docx,.mp3,.mp4"
+          accept=".pdf,application/pdf"
           hiddenInputName="file_url"
           currentUrl={book?.file_url}
-          label={a.fileUrl}
+          label={locale === "fa" ? "فایل PDF کتاب (برای دانلود در صفحهٔ کتاب)" : "Book PDF (downloadable from the book page)"}
+          note={locale === "fa" ? "هر حجمی مجاز است؛ فقط محدودیت فضای ذخیره‌سازی سرور اعمال می‌شود." : "Any size — only the storage server's own limit applies."}
           chooseLabel={a.chooseFile}
           changeLabel={a.changeFile}
+          removeLabel={locale === "fa" ? "حذف فایل" : "Remove file"}
           uploadingLabel={a.uploading}
+          maxBytes={null}
+          allowRemove
         />
       </div>
 
